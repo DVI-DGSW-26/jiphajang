@@ -175,18 +175,25 @@ export async function refreshToken(): Promise<number> {
 }
 
 /**
- * 로그아웃 (`POST /auth/logout`). 서버는 새 토큰이 안 나오게 막을 뿐이고, 이미 받은 토큰은
+ * 로그아웃 (`POST /auth/logout`). 통합 로그인까지 끝나서 다른 사내 서비스에서도 로그아웃돼요.
+ * 서버는 새 토큰이 안 나오게 막을 뿐이고, 이미 받은 토큰은
  * 만료까지 살아 있어요 — **화면이 토큰을 지워야 로그아웃이 끝나요.**
  *
  * 그래서 **요청이 실패해도 토큰을 지워요.** 공용 PC에 토큰이 남는 쪽이 더 위험해요.
  */
 export async function logout(): Promise<void> {
+  let ssoEnded: boolean | undefined = false;
   try {
-    await apiFetch<void>('/auth/logout', { method: 'POST' });
+    ({ ssoEnded } = await apiFetch<{ ssoEnded?: boolean }>('/auth/logout', { method: 'POST' }));
   } catch {
     // 서버 세션이 남아요. 토큰은 아래에서 지워요.
   }
   clearToken();
+  if (!ssoEnded) {
+    window.alert(
+      '이 서비스에서만 로그아웃했어요. 다른 사내 서비스는 로그인되어 있을 수 있으니 서비스 허브에서 로그아웃해 주세요.',
+    );
+  }
   window.location.assign('/');
 }
 
