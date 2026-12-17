@@ -38,6 +38,13 @@ export function TopBar({ me }: { me: AuthMe }) {
             className="jh-topbar__logout"
             disabled={leaving}
             onClick={() => {
+              if (
+                !window.confirm(
+                  '로그아웃할까요?\n회사 계정을 쓰는 다른 사내 서비스에서도 로그아웃돼요.',
+                )
+              ) {
+                return;
+              }
               setLeaving(true);
               void logout();
             }}

@@ -113,7 +113,7 @@ export function handleMock(
       return { status: 200, json: { token: `${MOCK_TOKEN_PREFIX}.${now}`, expiresIn: 900 } };
 
     case 'POST /auth/logout':
-      return { status: 204 };
+      return { status: 200, json: { message: '로그아웃했어요.', ssoEnded: true } };
 
     default: {
       const list = MOCK_LISTS.find((item) => item.path === url.pathname);
